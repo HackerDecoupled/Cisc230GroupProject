@@ -1,5 +1,81 @@
 package project;
 
-public class Round {
-    
+/** The rules for one wanted level. Question numbers and stars start at 1. */
+public final class Round {
+    public enum Difficulty { EASY, MEDIUM, HARD }
+
+    // Stars, difficulty, last question, HP loss, MC seconds, T/F seconds, intro seconds.
+    private static final Round[] WAVES = {
+        new Round(1, Difficulty.EASY,    3,  5, 30, 20, 10),
+        new Round(2, Difficulty.EASY,    6, 10, 25, 18, 10),
+        new Round(3, Difficulty.MEDIUM, 10, 15, 22, 15,  8),
+        new Round(4, Difficulty.MEDIUM, 14, 20, 20, 12,  8),
+        new Round(5, Difficulty.HARD,   18, 25, 18, 10,  5),
+        new Round(6, Difficulty.HARD,   22, 30, 15,  8,  5)
+    };
+    public static final int TOTAL_QUESTIONS = WAVES[WAVES.length - 1].lastQuestion;
+
+    private final int stars;
+    private final Difficulty difficulty;
+    private final int lastQuestion;
+    private final int damage;
+    private final int multipleChoiceSeconds;
+    private final int trueFalseSeconds;
+    private final int transitionSeconds;
+
+    private Round(int stars, Difficulty difficulty, int lastQuestion, int damage,
+                  int multipleChoiceSeconds, int trueFalseSeconds, int transitionSeconds) {
+        this.stars = stars;
+        this.difficulty = difficulty;
+        this.lastQuestion = lastQuestion;
+        this.damage = damage;
+        this.multipleChoiceSeconds = multipleChoiceSeconds;
+        this.trueFalseSeconds = trueFalseSeconds;
+        this.transitionSeconds = transitionSeconds;
+    }
+
+    /** Find the first wave whose last question has not been passed. */
+    public static Round forQuestion(int number) {
+        if (number >= 1) {
+            for (Round wave : WAVES) {
+                if (number <= wave.lastQuestion) {
+                    return wave;
+                }
+            }
+        }
+        throw new IllegalArgumentException("Question number must be 1 to " + TOTAL_QUESTIONS);
+    }
+
+    public int getStars() {
+        return stars;
+    }
+    public Difficulty getDifficulty() {
+        return difficulty;
+    }
+    public int getDamage() {
+        return damage;
+    }
+    public int getTransitionSeconds() {
+        return transitionSeconds;
+    }
+    public int getLastQuestion() {
+        return lastQuestion;
+    }
+
+    public int getFirstQuestion() {
+        return stars == 1 ? 1 : WAVES[stars - 2].lastQuestion + 1;
+    }
+
+    public int getQuestionCount() {
+        return lastQuestion - getFirstQuestion() + 1;
+    }
+
+    public int getTimeLimit(boolean trueFalse) {
+        return trueFalse ? trueFalseSeconds : multipleChoiceSeconds;
+    }
+
+    /** The last question in each difficulty tier is a bonus, still within the 22. */
+    public boolean isBonus(int number) {
+        return stars % 2 == 0 && number == lastQuestion;
+    }
 }
